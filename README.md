@@ -30,7 +30,7 @@ Aplicação web simples para organizar as atividades do dia a dia. Adicione tare
 
 1. Baixe ou clone o repositório:
    ```bash
-   git clone https://github.com/SEU-USUARIO/OrganizaTarefas.git
+   git clone https://github.com/gabiecarvalh/OrganizaTarefas.git
    ```
 2. Abra o arquivo `index.html` em um navegador moderno (Chrome, Edge, Firefox ou Safari).
 
@@ -77,6 +77,5 @@ O texto das tarefas é inserido com `textContent`, o que impede que HTML digitad
 ## Autoria
 
 - Gabriela de Carvalho
-- Nome do(a) integrante 2
 
-Orientação: Prof.(a) Nome do(a) orientador(a)
+Orientação: Prof. Patrick Anderson Matias de Araujo
