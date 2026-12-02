@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrganizaTarefas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f5;
+            margin: 0;
+            padding: 40px 15px;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000015;
+        }
+
+        h1 {
+            text-align: center;
+            color: #245b8f;
+        }
+
+        .descricao {
+            text-align: center;
+            color: #667788;
+        }
+
+        form {
+            display: flex;
+            gap: 8px;
+            margin: 25px 0;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 11px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #245b8f;
+            color: white;
+        }
+
+        .filtros {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filtros button {
+            background: #e2eaf1;
+            color: #263445;
+        }
+
+        .filtros button.ativo {
+            background: #245b8f;
+            color: white;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        li span {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        li.concluida span {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .excluir {
+            background: #b33b3b;
+        }
+
+        .vazio {
+            color: gray;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>OrganizaTarefas</h1>
+
+    <p class="descricao">
+        Organize suas atividades diárias de maneira simples.
+    </p>
+
+    <form id="formulario">
+        <input
+            type="text"
+            id="nomeTarefa"
+            placeholder="Digite uma tarefa..."
+            required
+        >
+
+        <button type="submit">Adicionar</button>
+    </form>
+
+    <div class="filtros">
+        <button class="ativo" data-filtro="todas">Todas</button>
+        <button data-filtro="pendentes">Pendentes</button>
+        <button data-filtro="concluidas">Concluídas</button>
+    </div>
+
+    <ul id="listaTarefas"></ul>
+
+</div>
+
+<script>
+
+    let tarefas = JSON.parse(
+        localStorage.getItem("tarefas") || "[]"
+    );
+
+    let filtroAtual = "todas";
+
+    const formulario = document.getElementById("formulario");
+    const campoTarefa = document.getElementById("nomeTarefa");
+    const lista = document.getElementById("listaTarefas");
+
+    function salvarTarefas() {
+        localStorage.setItem(
+            "tarefas",
+            JSON.stringify(tarefas)
+        );
+    }
+
+    function adicionarTarefa(nome) {
+        const tarefa = {
+            id: Date.now(),
+            nome: nome,
+            concluida: false
+        };
+
+        tarefas.push(tarefa);
+
+        salvarTarefas();
+        mostrarTarefas();
+    }
+
+    function concluirTarefa(id) {
+        tarefas = tarefas.map(tarefa => {
+            if (tarefa.id === id) {
+                tarefa.concluida = !tarefa.concluida;
+            }
+
+            return tarefa;
+        });
+
+        salvarTarefas();
+        mostrarTarefas();
+    }
+
+    function excluirTarefa(id) {
+        tarefas = tarefas.filter(
+            tarefa => tarefa.id !== id
+        );
+
+        salvarTarefas();
+        mostrarTarefas();
+    }
+
+    function mostrarTarefas() {
+        lista.innerHTML = "";
+
+        let tarefasFiltradas = tarefas.filter(tarefa => {
+            if (filtroAtual === "pendentes") {
+                return !tarefa.concluida;
+            }
+
+            if (filtroAtual === "concluidas") {
+                return tarefa.concluida;
+            }
+
+            return true;
+        });
+
+        if (tarefasFiltradas.length === 0) {
+            lista.innerHTML =
+                '<li class="vazio">Nenhuma tarefa encontrada.</li>';
+
+            return;
+        }
+
+        tarefasFiltradas.forEach(tarefa => {
+            const item = document.createElement("li");
+
+            if (tarefa.concluida) {
+                item.classList.add("concluida");
+            }
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = tarefa.concluida;
+
+            checkbox.addEventListener("change", () => {
+                concluirTarefa(tarefa.id);
+            });
+
+            const texto = document.createElement("span");
+            texto.textContent = tarefa.nome;
+
+            const botaoExcluir = document.createElement("button");
+            botaoExcluir.textContent = "Excluir";
+            botaoExcluir.classList.add("excluir");
+
+            botaoExcluir.addEventListener("click", () => {
+                excluirTarefa(tarefa.id);
+            });
+
+            item.appendChild(checkbox);
+            item.appendChild(texto);
+            item.appendChild(botaoExcluir);
+
+            lista.appendChild(item);
+        });
+    }
+
+    formulario.addEventListener("submit", function(evento) {
+        evento.preventDefault();
+
+        const nome = campoTarefa.value.trim();
+
+        if (nome !== "") {
+            adicionarTarefa(nome);
+            campoTarefa.value = "";
+        }
+    });
+
+    document.querySelectorAll("[data-filtro]").forEach(botao => {
+        botao.addEventListener("click", () => {
+            filtroAtual = botao.dataset.filtro;
+
+            document.querySelectorAll("[data-filtro]").forEach(b => {
+                b.classList.remove("ativo");
+            });
+
+            botao.classList.add("ativo");
+
+            mostrarTarefas();
+        });
+    });
+
+    mostrarTarefas();
+
+</script>
+
+</body>
+</html>
