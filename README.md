@@ -5,8 +5,6 @@ Aplicação web simples para organizar as atividades do dia a dia. Adicione tare
 > Projeto Integrador – Laboratório de Programação  
 > Curso de Análise e Desenvolvimento de Sistemas – Universidade Santo Amaro (UNISA)
 
-**Acesse online:** https://SEU-USUARIO.github.io/OrganizaTarefas/
-
 ## Funcionalidades
 
 - Adicionar tarefas (campos vazios ou só com espaços são ignorados)
